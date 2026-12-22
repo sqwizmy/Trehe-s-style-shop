@@ -13,6 +13,7 @@
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="script.js" defer></script>
+  <script src="reviews.js" defer></script>
 </head>
 <body>
 
@@ -24,6 +25,10 @@
       </svg>
     </button>
 
+    <div class="top-actions">
+    <button class="round-btn" id="profileOpen" type="button" aria-label="Открыть профиль" data-go="profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg>
+    </button>
     <button class="round-btn" id="cartOpen" type="button" aria-label="Открыть корзину" data-go="cart">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 3h3l2.6 11.5h10.8L21 7H6"/>
@@ -32,6 +37,7 @@
       </svg>
       <span class="badge" id="cartCount">0</span>
     </button>
+    </div>
   </header>
 
   <main>
@@ -75,6 +81,7 @@
       <p class="muted">There’s style — магазин одежды со вкусом.</p>
       <h2 class="catalog-title">Каталог</h2>
       <div class="grid" id="homeGrid"></div>
+      <button class="primary-btn" type="button" data-go="reviews">Отзывы</button>
     </section>
 
     </div>
@@ -96,6 +103,28 @@
       <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Избранное</h2><button type="button" data-clear="favorites" aria-label="Очистить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
       <div class="empty" id="favEmpty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.8C3 6 5 4.5 7.3 4.5c2 0 3.6 1.2 4.7 3 1.1-1.8 2.7-3 4.7-3C19 4.5 21 6 21 8.8 21 14.5 12 20 12 20z"/></svg><h3>Ваш избранный<br>список пуст</h3><p>Добавляйте товары в избранное,<br>чтобы не потерять их.</p><button class="primary-btn" type="button" data-go="catalog">Перейти к каталогу</button></div>
       <div class="grid" id="favGrid"></div>
+    </section>
+
+    <section class="screen" id="profile" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Профиль</h2><span></span></div>
+      <div class="profile-card">
+        <div class="avatar" id="avatar"></div>
+        <h3 id="userName"></h3>
+      </div>
+      <h3 class="catalog-title">История заказов</h3>
+      <div id="orderList"></div>
+    </section>
+
+    <section class="screen" id="reviews" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Отзывы</h2><span></span></div>
+      <select id="reviewRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      <textarea id="reviewText" class="review-field" rows="4" maxlength="500" placeholder="Ваш отзыв"></textarea>
+      <button class="primary-btn" type="button" id="reviewSend">Отправить</button>
+      <p class="muted" id="reviewNote" aria-live="polite"></p>
+      <h3 class="catalog-title" id="pendingTitle" hidden></h3>
+      <div id="pendingList"></div>
+      <h3 class="catalog-title">Отзывы покупателей</h3>
+      <div id="reviewList"></div>
     </section>
 
     <section class="screen" id="info" hidden>
