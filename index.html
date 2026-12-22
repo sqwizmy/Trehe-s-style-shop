@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>There’s style</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <button class="round-btn" id="menuOpen" type="button" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+    </button>
+
+    <button class="round-btn" id="cartOpen" type="button" aria-label="Открыть корзину" data-go="cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 3h3l2.6 11.5h10.8L21 7H6"/>
+        <circle cx="9" cy="19.5" r="1.6"/>
+        <circle cx="17" cy="19.5" r="1.6"/>
+      </svg>
+      <span class="badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <div class="screen-home" id="home">
+    <!-- Главный экран -->
+    <section class="hero">
+      <div class="hero-title">
+        <h1 class="logo">
+          <span class="logo-first">There’s</span>
+          <span class="logo-second">style</span>
+        </h1>
+        <p class="tagline">ОДЕЖДА • СТИЛЬ • ТЫ</p>
+      </div>
+
+      <div class="hero-photo">
+        <img src="assets/wardrobe.jpg" width="941" height="1672" alt="Пуховик, худи и футболки на вешалке">
+        <svg class="lamp" viewBox="0 0 941 1672" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow">
+              <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+              <stop offset=".3" stop-color="#fff" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="400" cy="340" rx="330" ry="360" fill="url(#glow)" opacity=".28"/>
+          <circle cx="440" cy="151" r="100" fill="url(#glow)"/>
+          <ellipse cx="440" cy="151" rx="28" ry="8" fill="#fff"/>
+        </svg>
+      </div>
+
+      <button class="scroll-hint" id="scrollDown" type="button">
+        <span>Листайте вниз</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8l8 8 8-8"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- О магазине -->
+    <section class="home-catalog" id="about" aria-label="Каталог">
+      <p class="muted">There’s style — магазин одежды со вкусом.</p>
+      <h2 class="catalog-title">Каталог</h2>
+      <div class="grid" id="homeGrid"></div>
+    </section>
+
+    </div>
+
+    <section class="screen" id="catalog" hidden>
+      <h2 class="catalog-title">Каталог</h2>
+      <div class="chips"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="puffer" aria-pressed="false">Пуховики</button><button type="button" data-filter="hoodie" aria-pressed="false">Худи</button><button type="button" data-filter="tee" aria-pressed="false">Футболки</button></div>
+      <div class="grid" id="grid"></div>
+      <p class="muted" id="noItems" hidden>В этом разделе пока нет вещей</p>
+    </section>
+
+    <section class="screen" id="cart" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Корзина</h2><button type="button" data-clear="cart" aria-label="Очистить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+      <div class="empty" id="cartEmpty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM8.500 10V7a3.500 3.500 0 017 0v3"/></svg><h3>Ваша корзина<br>пока пуста</h3><p>Самое время найти<br>что-нибудь интересное.</p><button class="primary-btn" type="button" data-go="catalog">Перейти к покупкам</button></div>
+      <div id="cartList"></div>
+    </section>
+
+    <section class="screen" id="favorites" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Избранное</h2><button type="button" data-clear="favorites" aria-label="Очистить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+      <div class="empty" id="favEmpty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.8C3 6 5 4.5 7.3 4.5c2 0 3.6 1.2 4.7 3 1.1-1.8 2.7-3 4.7-3C19 4.5 21 6 21 8.8 21 14.5 12 20 12 20z"/></svg><h3>Ваш избранный<br>список пуст</h3><p>Добавляйте товары в избранное,<br>чтобы не потерять их.</p><button class="primary-btn" type="button" data-go="catalog">Перейти к каталогу</button></div>
+      <div class="grid" id="favGrid"></div>
+    </section>
+
+    <section class="screen" id="info" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>О магазине</h2><span></span></div>
+      <p class="logo small-logo"><span class="logo-first">There’s</span><span class="logo-second">style</span></p>
+      <p class="info-text">Магазин современной одежды для тех, кто ценит стиль.</p>
+    </section>
+
+    <section class="screen" id="support" hidden>
+      <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Поддержка</h2><span></span></div>
+      <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4a8 8 0 0116 0v4M4 13h3v6H4zM17 13h3v6h-3zM18 19c0 2-2 2.500-5 2.500"/></svg><h3>Нужна помощь?</h3><p>Мы всегда на связи и готовы<br>помочь вам.</p>
+        <button class="primary-btn" type="button" id="writeUs">Написать нам</button>
+        <p id="supportNote" aria-live="polite"></p></div>
+    </section>
+    <section class="screen" id="product" hidden>
+      <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Товар</h2><span></span></div>
+      <div id="productBody"></div>
+    </section>
+
+    <section class="screen" id="order" hidden>
+      <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Заказ</h2><span></span></div>
+      <p class="muted">Отправьте этот текст в поддержку:</p>
+      <pre id="orderText"></pre>
+      <button class="primary-btn" type="button" id="sendOrder">Скопировать и открыть чат</button>
+      <p class="muted" id="orderNote" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" hidden><button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Главная</span></button><button type="button" data-go="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Каталог</span></button><button type="button" data-go="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.8C3 6 5 4.5 7.3 4.5c2 0 3.6 1.2 4.7 3 1.1-1.8 2.7-3 4.7-3C19 4.5 21 6 21 8.8 21 14.5 12 20 12 20z"/></svg><span>Избранное</span></button><button type="button" data-go="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM8.500 10V7a3.500 3.500 0 017 0v3"/></svg><span>Корзина</span></button><button type="button" data-go="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg><span>О магазине</span></button></nav>
+
+  <!-- Затемнение -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Бургер-меню -->
+  <aside class="menu" id="menu" aria-label="Меню" inert>
+    <button class="round-btn" id="menuClose" type="button" aria-label="Закрыть меню">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+
+    <nav>
+      <ul class="menu-list">
+        <li><button type="button" data-section="home">Главная</button></li>
+        <li><button type="button" data-section="catalog">Каталог</button></li>
+        <li><button type="button" data-section="new">Новинки</button></li>
+        <li><button type="button" data-section="favorites">Избранное</button></li>
+        <li><button type="button" data-section="info">О магазине</button></li>
+        <li><button type="button" data-section="support">Поддержка</button></li>
+      </ul>
+    </nav>
+
+    <p class="menu-note" id="menuNote" aria-live="polite"></p>
+  </aside>
+
+  </body>
+</html>
