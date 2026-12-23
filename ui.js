@@ -83,13 +83,40 @@ async function loadCounts() {
   } catch (e) { byId('adminNote').textContent = e.message; }
 }
 
+const moment = (t) => new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function personCard(p) {
+  const banned = p.ban && p.ban.until > Date.now();
+  const el = box(p.name + (p.username ? ' @' + p.username : ''), `Регистрация: ${moment(p.first)}\nБыл в приложении: ${moment(p.last)}`
+    + (banned ? `\nБан с ${moment(p.ban.at)} до ${moment(p.ban.until)}\nПричина: ${p.ban.reason}` : ''));
+  const button = (label, body) => Object.assign(make('button', 'primary-btn', label), { type: 'button', onclick: () => api(body()).then(loadPeople).catch((e) => alert(e.message)) });
+  if (banned) el.append(button('Разбанить', () => ({ action: 'unban', id: p.id })));
+  else {
+    const hours = make('select', 'review-field');
+    for (const [label, value] of [['1 день', 24], ['7 дней', 168], ['30 дней', 720], ['Навсегда', 876000]]) hours.add(new Option(label, value));
+    const reason = Object.assign(make('input', 'review-field'), { placeholder: 'Причина бана' });
+    el.append(hours, reason, button('Забанить', () => ({ action: 'ban', id: p.id, hours: hours.value, reason: reason.value })));
+  }
+  return el;
+}
+
 async function loadPeople() {
   try {
     const { people } = await api({ action: 'people' });
-    byId('peopleList').replaceChildren(...people.sort((a, b) => b.first - a.first).map((p) =>
-      box(p.name + (p.username ? ' @' + p.username : ''), `Регистрация: ${day(p.first)}\nБыл в приложении: ${day(p.last)}`)));
+    byId('peopleList').replaceChildren(...people.sort((a, b) => b.first - a.first).map(personCard));
   } catch (e) { byId('adminNote').textContent = e.message; }
 }
+
+// дата регистрации и бан в профиле
+async function loadMe() {
+  try {
+    const { first, ban } = await api({ action: 'me' });
+    byId('userSince').textContent = first ? 'Регистрация: ' + moment(first) : '';
+    if (ban) toast(`Аккаунт заблокирован до ${moment(ban.until)}. Причина: ${ban.reason}`);
+  } catch {}
+}
+loadMe();
+document.addEventListener('click', (e) => { if (e.target.closest('[data-go="profile"]')) loadMe(); });
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-go="admin"]')) loadCounts();
@@ -98,3 +125,50 @@ document.addEventListener('click', (e) => {
   document.querySelectorAll('.pane').forEach((el) => { el.hidden = el.id !== pane; });
   if (pane === 'panePeople') loadPeople();
 });
+
+// ---------- согласия ----------
+let agreed = false;
+try { agreed = localStorage.getItem('consent') === '1'; } catch {}
+const plainApi = api;
+
+function askConsent() {
+  if (agreed) return Promise.resolve(true);
+  return new Promise((done) => {
+    const close = (result) => { byId('consent').hidden = true; done(result); };
+    byId('agreeData').checked = false; // галочка не ставится заранее
+    byId('agreeYes').disabled = true;
+    byId('consent').hidden = false;
+    byId('agreeData').onchange = () => { byId('agreeYes').disabled = !byId('agreeData').checked; };
+    byId('agreeNo').onclick = () => close(false);
+    byId('agreeYes').onclick = async () => {
+      try {
+        await plainApi({ action: 'consent' });
+        agreed = true;
+        try { localStorage.setItem('consent', '1'); } catch {}
+        close(true);
+      } catch (e) { toast(e.message); }
+    };
+  });
+}
+
+// все отправки проходят через одну проверку
+api = async (body) => {
+  if (['order', 'add', 'ask', 'send'].includes(body.action)) {
+    if (body.action === 'add' || body.action === 'ask') {
+      const id = body.action === 'ask' ? 'pubAsk' : body.product ? 'pubProduct' : 'pubShop';
+      if (!byId(id).checked) throw new Error('Отметьте согласие на публикацию');
+      body.publish = true;
+    }
+    if (!(await askConsent())) throw new Error('Без согласия на обработку данных отправить нельзя');
+  }
+  return plainApi(body);
+};
+
+byId('revoke').onclick = async () => {
+  try {
+    await plainApi({ action: 'revoke' });
+    agreed = false;
+    try { localStorage.removeItem('consent'); } catch {}
+    toast('Согласие отозвано. Чтобы удалить заказы и отзывы, напишите @Tstyle_manager');
+  } catch (e) { toast(e.message); }
+};
