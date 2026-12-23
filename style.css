@@ -408,3 +408,5 @@ a.primary-btn { display: inline-block; text-decoration: none; }
 /* ---------- Отзывы ---------- */
 .review-field { width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 16px; background: var(--dark); color: var(--white); font: inherit; font-size: 16px; }
 .order .primary-btn { margin: 12px 8px 0 0; padding: 10px 16px; }
+
+.order img { display: block; width: 100%; margin-top: 10px; border-radius: 12px; }
