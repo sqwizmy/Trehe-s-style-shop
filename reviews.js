@@ -30,36 +30,43 @@ function box(title, text, buttons = []) {
 
 const act = (action, id, reload) => () => api({ action, id }).then(reload).catch((e) => alert(e.message));
 
+const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+
 function reviewBox(r, admin, reload) {
-  const title = `${r.num ? '№' + r.num + ' · ' : ''}${r.name} ${'★'.repeat(r.rating)}`;
-  const buttons = !admin ? [] : [...(r.num ? [] : [['Опубликовать', act('approve', r.id, reload)]]), ['Удалить', act('delete', r.id, reload)]];
-  const el = box(title, r.title ? `${r.title}\n${r.text}` : r.text, buttons);
+  const el = make('div', 'order rv');
+  const head = make('div', 'rv-head');
+  const who = make('div');
+  who.append(make('b', '', r.name), make('small', '', r.num ? `Покупатель · №${r.num}` : 'Покупатель'));
+  head.append(make('span', 'rv-ava', r.name[0]), who, make('b', 'rv-score', `${r.rating}.0 ★`));
+  el.append(head, make('div', 'stars', '★'.repeat(r.rating)));
+  if (r.time) el.append(make('small', '', day(r.time)));
+  if (r.title && r.product) el.append(make('small', '', r.title));
+  el.append(make('p', '', r.text));
   if (r.photo) el.append(Object.assign(new Image(), { src: r.photo }));
-  if (r.answer) el.append(Object.assign(document.createElement('p'), { textContent: 'Ответ магазина: ' + r.answer }));
+  if (r.answer) el.append(make('p', 'rv-answer', 'Ответ магазина:\n' + r.answer));
   if (admin) {
-    const input = Object.assign(document.createElement('input'), { className: 'review-field', placeholder: 'Ваш ответ', value: r.answer || '' });
-    const send = Object.assign(document.createElement('button'), { type: 'button', className: 'primary-btn', textContent: 'Ответить' });
-    send.onclick = () => api({ action: 'answer', id: r.id, text: input.value }).then(reload).catch((e) => alert(e.message));
-    el.append(input, send);
+    const input = Object.assign(make('input', 'review-field'), { placeholder: 'Ваш ответ', value: r.answer || '' });
+    const button = (label, run) => Object.assign(make('button', 'primary-btn', label), { type: 'button', onclick: run });
+    el.append(input, button('Ответить', () => api({ action: 'answer', id: r.id, text: input.value }).then(reload).catch((e) => alert(e.message))));
+    if (!r.num) el.append(button('Опубликовать', act('approve', r.id, reload)));
+    el.append(button('Удалить', act('delete', r.id, reload)));
   }
   return el;
 }
-
-const score = (label, list) => list.length
-  ? `${label}: ★ ${(list.reduce((sum, r) => sum + r.rating, 0) / list.length).toFixed(1)} (${list.length})`
-  : `${label}: пока нет оценок`;
 
 async function loadReviews() {
   try {
     const { admin, reviews, pending, mine, canReview } = await api({ action: 'list' });
     editing = '';
-    byId('shopForm').hidden = !canReview;
+    byId('shopForm').hidden = true;
     byId('myShop').replaceChildren(...mine.filter((r) => !r.product).map((r) => myBox(r, 'shopText', 'shopRating', 'shopForm', 'reviewNote')));
     byId('pendingTitle').hidden = !pending.length;
     byId('pendingTitle').textContent = `На проверке: ${pending.length}`;
     byId('pendingList').replaceChildren(...pending.map((r) => reviewBox(r, admin, loadReviews)));
     const shop = reviews.filter((r) => !r.product);
-    byId('shopScore').textContent = score('Оценка магазина', shop);
+    byId('avg').textContent = shop.length ? (shop.reduce((s, r) => s + r.rating, 0) / shop.length).toFixed(1) : '—';
+    byId('total').textContent = `Отзывов: ${shop.length}`;
+    byId('writeShop').hidden = !canReview;
     byId('reviewList').replaceChildren(...shop.map((r) => reviewBox(r, admin, loadReviews)));
     byId('itemReviewList').replaceChildren(...reviews.filter((r) => r.product).map((r) => reviewBox(r, admin, loadReviews)));
     byId('reviewNote').textContent = reviews.length ? '' : 'Отзывов пока нет';
@@ -109,21 +116,8 @@ async function loadProductReviews() {
   } catch (e) { byId('productReviewNote').textContent = e.message; }
 }
 
-async function loadOrders() {
-  try {
-    const { admin, orders } = await api({ action: 'orders' });
-    orders.sort((a, b) => (a.status === 'done') - (b.status === 'done'));
-    byId('orderList').replaceChildren(...orders.map((o) => box(
-      o.status === 'done' ? 'Выдан' : 'Ожидает выдачи',
-      admin ? `${o.name}\n${o.info}` : o.info,
-      admin && o.status !== 'done' ? [['Выдан', act('done', o.id, loadOrders)], ['Отменить', act('cancel', o.id, loadOrders)]] : [])));
-    if (!orders.length) byId('orderList').textContent = 'Заказов пока нет';
-  } catch (e) { byId('orderList').textContent = e.message; }
-}
-
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-go="reviews"]')) loadReviews();
-  if (e.target.closest('[data-go="profile"]')) loadOrders();
   if (e.target.closest('[data-open]')) loadProductReviews();
 });
 
