@@ -1,0 +1,77 @@
+// уменьшаем фото до 600px, чтобы оно помещалось в базу
+async function shrink(file) {
+  if (!file) return '';
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  await img.decode();
+  const k = Math.min(1, 600 / Math.max(img.width, img.height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.7);
+}
+
+const clean = (s) => String(s ?? '').replace(/[<>"&]/g, '');
+const codeProducts = products.map((p) => ({ ...p, pos: 100 })); // товары из script.js
+let drops = [];
+
+async function loadContent() {
+  try {
+    const { admin, items, posts } = await api({ action: 'content' });
+    const added = items.map((i) => ({
+      id: Number(i.id), name: clean(i.name), price: Number(i.price), color: clean(i.color), info: clean(i.info),
+      type: clean(i.type), pos: Number(i.pos) || 100, sku: '#' + i.id.slice(-4), image: i.image,
+      sizes: String(i.sizes).split(',').map((s) => clean(s).trim()).filter(Boolean),
+    }));
+    products.splice(0, products.length, ...[...codeProducts, ...added].sort((a, b) => a.pos - b.pos || b.id - a.id));
+    render();
+    byId('adminOpen').hidden = !admin;
+
+    drops = [];
+    byId('postList').replaceChildren(...posts.sort((a, b) => b.id - a.id).map((p) => {
+      const el = box('', p.text);
+      if (p.image) el.prepend(Object.assign(new Image(), { src: p.image }));
+      if (p.drop) drops.push({ time: new Date(p.drop).getTime(), el: el.querySelector('b') });
+      return el;
+    }));
+    if (!posts.length) byId('postList').textContent = 'Новостей пока нет';
+    tick();
+
+    const remove = (id) => () => api({ action: 'remove', id }).then(loadContent).catch((e) => alert(e.message));
+    byId('adminList').replaceChildren(...[...items.map((i) => box('Товар', i.name, [['Удалить', remove(i.id)]])),
+      ...posts.map((p) => box('Новость', p.text, [['Удалить', remove(p.id)]]))]);
+  } catch (e) { byId('postList').textContent = e.message; }
+}
+
+function tick() {
+  for (const { time, el } of drops) {
+    const s = Math.max(0, Math.floor((time - Date.now()) / 1000));
+    el.textContent = s ? `До дропа: ${Math.floor(s / 86400)} д ${Math.floor(s / 3600) % 24} ч ${Math.floor(s / 60) % 60} мин ${s % 60} с` : 'Дроп открыт';
+  }
+}
+setInterval(tick, 1000);
+
+async function publish(kind, button, makeData) {
+  button.disabled = true;
+  try {
+    await api({ action: 'save', kind, data: await makeData() });
+    byId('adminNote').textContent = 'Опубликовано';
+    await loadContent();
+  } catch (e) { byId('adminNote').textContent = e.message; }
+  button.disabled = false;
+}
+
+const val = (id) => byId(id).value.trim();
+byId('itemSave').onclick = (e) => publish('item', e.target, async () => {
+  const image = await shrink(byId('itemPhoto').files[0]);
+  if (!image || !val('itemName') || !(Number(val('itemPrice')) > 0) || !val('itemSizes')) throw new Error('Нужны фото, название, цена и размеры');
+  return { image, name: val('itemName'), price: Number(val('itemPrice')), sizes: val('itemSizes'), color: val('itemColor'), info: val('itemInfo'), type: val('itemType'), pos: Number(val('itemPos')) };
+});
+byId('postSave').onclick = (e) => publish('post', e.target, async () => {
+  if (!val('postText')) throw new Error('Напишите текст новости');
+  return { text: val('postText'), image: await shrink(byId('postPhoto').files[0]), drop: val('postDrop') && new Date(val('postDrop')).toISOString() };
+});
+
+document.querySelectorAll('[data-filter]').forEach((b) => {
+  if (b.dataset.filter !== 'all') byId('itemType').add(new Option(b.textContent.trim(), b.dataset.filter));
+});
+loadContent();
