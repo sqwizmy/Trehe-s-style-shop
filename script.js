@@ -63,7 +63,7 @@ function makeOrder(items) {
   });
   $('orderText').textContent = `Здравствуйте! Хочу заказать:\n\n${lines.join('\n\n')}\n\nИтого: ${rub(total)}`;
   $('orderNote').textContent = '';
-  $('sendOrder').textContent = SUPPORT_USERNAME ? 'Отправить в поддержку' : 'Скопировать и открыть чат';
+  $('sendOrder').textContent = SUPPORT_USERNAME ? 'Написать менеджеру' : 'Скопировать и открыть чат';
   show('order');
 }
 
@@ -114,6 +114,17 @@ function render() {
 // ---------- Профиль ----------
 // Данные о пользователе присылает сам Telegram
 const user = tg?.initDataUnsafe?.user;
+
+function renderProfile() {
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'Гость';
+  $('userName').textContent = name;
+  $('avatar').textContent = name[0];
+  if (user?.photo_url) {
+    const img = Object.assign(document.createElement('img'), { src: user.photo_url, alt: '' });
+    img.onerror = () => { $('avatar').textContent = name[0]; };
+    $('avatar').replaceChildren(img);
+  }
+}
 
 // ---------- Меню и экраны ----------
 const menu = $('menu');
