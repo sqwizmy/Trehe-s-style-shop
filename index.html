@@ -9,12 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=12">
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="script.js?v=7" defer></script>
-  <script src="reviews.js?v=7" defer></script>
-  <script src="admin.js?v=7" defer></script>
+  <script src="script.js?v=12" defer></script>
+  <script src="reviews.js?v=12" defer></script>
+  <script src="admin.js?v=12" defer></script>
+  <script src="shop.js?v=12" defer></script>
+  <script src="chat.js?v=12" defer></script>
+  <script src="ui.js?v=12" defer></script>
 </head>
 <body>
 
@@ -52,6 +55,7 @@
         </h1>
         <p class="tagline">ОДЕЖДА • СТИЛЬ • ТЫ</p>
         <p class="muted hero-about">There’s style — магазин одежды со вкусом.</p>
+        <button class="primary-btn hero-btn" id="scrollDown" type="button">Каталог</button>
       </div>
 
       <div class="hero-photo">
@@ -70,12 +74,7 @@
         </svg>
       </div>
 
-      <button class="scroll-hint" id="scrollDown" type="button">
-        <span>Листайте вниз</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8l8 8 8-8"/>
-        </svg>
-      </button>
+      
     </section>
 
     <!-- О магазине -->
@@ -93,6 +92,8 @@
     <section class="screen" id="catalog" hidden>
       <h2 class="catalog-title">Каталог</h2>
       <div class="chips"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="puffer" aria-pressed="false">Пуховики</button><button type="button" data-filter="hoodie" aria-pressed="false">Худи</button><button type="button" data-filter="tee" aria-pressed="false">Футболки</button></div>
+      <input id="search" class="review-field" type="search" placeholder="Поиск по названию">
+      <select id="catSort" class="review-field" aria-label="Сортировка"><option value="">По порядку</option><option value="new">Сначала новые</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select>
       <div class="grid" id="grid"></div>
       <p class="muted" id="noItems" hidden>В этом разделе пока нет вещей</p>
     </section>
@@ -115,8 +116,7 @@
         <div class="avatar" id="avatar"></div>
         <h3 id="userName"></h3>
       </div>
-      <h3 class="catalog-title">История заказов</h3>
-      <div id="orderList"></div>
+      <button class="primary-btn" type="button" data-go="orders">Мои заказы</button>
     </section>
 
     <section class="screen" id="reviews" hidden>
@@ -124,7 +124,9 @@
       <p class="muted" id="reviewNote" aria-live="polite"></p>
       <h3 class="catalog-title" id="pendingTitle" hidden></h3>
       <div id="pendingList"></div>
-      <h3 class="catalog-title" id="shopScore">Оценка магазина</h3>
+      <h3 class="catalog-title" id="shopScore">Отзывы о магазине</h3>
+      <div class="order summary"><span>★</span><div><b id="avg">—</b><small>Средняя оценка</small></div><small id="total"></small></div>
+      <button class="primary-btn" type="button" id="writeShop" hidden>✎ Оставить отзыв</button>
       <div id="shopForm">
       <select id="shopRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
       <textarea id="shopText" class="review-field" rows="3" maxlength="500" placeholder="Ваш отзыв о магазине"></textarea>
@@ -153,6 +155,51 @@
       <div id="productReviews"></div>
     </section>
 
+    <section class="screen" id="ask" hidden>
+      <div class="screen-head"><button type="button" data-go="product" aria-label="Назад">←</button><h2>Вопросы</h2><span></span></div>
+      <button class="primary-btn outline-btn" type="button" data-go="product">Назад к товару</button>
+      <textarea id="askText" class="review-field" rows="3" maxlength="300" placeholder="Ваш вопрос о товаре"></textarea>
+      <button class="primary-btn" type="button" id="askSend">Спросить</button>
+      <p class="muted" id="askNote" aria-live="polite"></p>
+      <div id="askList"></div>
+    </section>
+
+    <section class="screen" id="chat" hidden>
+      <div class="screen-head"><button type="button" data-go="support" aria-label="Назад">←</button><h2 id="chatTitle">Чат</h2><span></span></div>
+      <button class="primary-btn outline-btn" type="button" id="chatBack">Назад</button>
+      <select id="chatFilter" class="review-field" aria-label="Фильтр" hidden><option value="all">Все</option><option value="unread">Непрочитанные</option><option value="read">Прочитанные</option><option value="open">Не отвеченные</option><option value="done">Отвеченные</option></select>
+      <div id="dialogs"></div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="chatForm">
+        <textarea id="chatText" class="review-field" rows="2" maxlength="1000" placeholder="Сообщение"></textarea>
+        <button class="primary-btn" type="button" id="chatSend">Отправить</button>
+      </div>
+      <p class="muted" id="chatNote"></p>
+    </section>
+
+    <section class="screen" id="orders" hidden>
+      <div class="screen-head"><button type="button" data-go="profile" aria-label="Назад">←</button><h2>Мои заказы</h2><span></span></div>
+      <button class="primary-btn outline-btn" type="button" data-go="profile">Назад</button>
+      <div class="chips" id="orderTabs"><button type="button" data-tab="all" aria-pressed="true">Все</button><button type="button" data-tab="active" aria-pressed="false">Активные</button><button type="button" data-tab="done" aria-pressed="false">Выданные</button><button type="button" data-tab="cancel" aria-pressed="false">Отменённые</button></div>
+      <div id="orderList"></div>
+    </section>
+
+    <section class="screen" id="policy" hidden>
+      <div class="screen-head"><button type="button" data-go="info" aria-label="Назад">←</button><h2>Данные</h2><span></span></div>
+      <button class="primary-btn outline-btn" type="button" data-go="info">Назад</button>
+      <div class="policy">
+        <h3>Политика обработки персональных данных</h3>
+        <p><b>Кто обрабатывает данные:</b> Лимонов Кирилл Андреевич и Комаров Виталий Иванович, магазин There’s style, г. Ижевск.</p>
+        <p><b>Связь:</b> Telegram @Tstyle_manager.</p>
+        <p><b>Какие данные:</b> Telegram ID, имя и username; состав и статус заказов; отзывы, оценки и приложенные фото; вопросы о товарах; сообщения в чате поддержки; дата первого и последнего входа. Фото профиля показывается вам, но нами не сохраняется. Корзина и избранное хранятся на вашем устройстве.</p>
+        <p><b>Зачем:</b> оформить и выдать заказ, ответить на вопросы, проверить право на отзыв и опубликовать его.</p>
+        <p><b>Что видят другие:</b> в опубликованных отзывах и отвеченных вопросах видны ваше имя, текст и фото отзыва.</p>
+        <p><b>Где и сколько:</b> данные хранятся в Yandex Cloud, пока нужны для этих целей или пока вы не попросите их удалить. Переписка с менеджером идёт в Telegram.</p>
+        <p><b>Передача:</b> данные не продаются. Другим лицам они передаются только для работы сервиса или по требованию закона.</p>
+        <p><b>Ваши права:</b> узнать, какие данные о вас есть, исправить или удалить их и отозвать согласие. Для этого напишите @Tstyle_manager.</p>
+      </div>
+    </section>
+
     <section class="screen" id="new" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="Назад">←</button><h2>Новинки</h2><span></span></div>
       <div class="grid" id="newGrid"></div>
@@ -161,7 +208,26 @@
 
     <section class="screen" id="admin" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="Назад">←</button><h2>Админ-панель</h2><span></span></div>
-      <h3 class="catalog-title">Новый товар</h3>
+      <div class="tiles">
+        <button type="button" class="order" data-go="orders">Заказы <b id="cOrders"></b></button>
+        <button type="button" class="order" data-go="chat">Чат <b id="cChat"></b></button>
+        <button type="button" class="order" data-go="reviews">Отзывы <b id="cReviews"></b></button>
+        <button type="button" class="order" data-pane="paneAsk">Вопросы <b id="cQuestions"></b></button>
+        <button type="button" class="order" data-pane="paneItems">Товары</button>
+        <button type="button" class="order" data-pane="paneStock">Наличие</button>
+        <button type="button" class="order" data-pane="paneNews">Новости</button>
+        <button type="button" class="order" data-pane="panePeople">Люди <b id="cPeople"></b></button>
+      </div>
+      <p class="muted" id="adminNote" aria-live="polite"></p>
+      <div class="pane" id="paneAsk" hidden><h3 class="catalog-title">Вопросы без ответа</h3><div id="inbox"></div></div>
+      <div class="pane" id="paneStock" hidden><h3 class="catalog-title">Наличие и размерная сетка</h3>
+      <select id="stockProduct" class="review-field" aria-label="Товар"></select>
+      <div id="stockSizes"></div>
+      <label class="muted">Картинка размерной сетки<input type="file" id="chartFile" accept="image/*" class="review-field"></label>
+      <button class="primary-btn" type="button" id="stockSave">Сохранить</button>
+      <p class="muted" id="stockNote" aria-live="polite"></p>
+      </div>
+      <div class="pane" id="paneItems" hidden><h3 class="catalog-title">Новый товар</h3>
       <input type="file" id="itemPhoto" accept="image/*" class="review-field">
       <input id="itemName" class="review-field" placeholder="Название">
       <input id="itemPrice" class="review-field" type="number" placeholder="Цена, ₽">
@@ -171,31 +237,38 @@
       <select id="itemType" class="review-field" aria-label="Категория"></select>
       <input id="itemPos" class="review-field" type="number" placeholder="Порядок: 1 будет первым">
       <button class="primary-btn" type="button" id="itemSave">Выложить товар</button>
-      <h3 class="catalog-title">Новость или дроп</h3>
+      <div id="adminList"></div></div>
+      <div class="pane" id="paneNews" hidden><h3 class="catalog-title">Новость или дроп</h3>
       <input type="file" id="postPhoto" accept="image/*" class="review-field">
       <textarea id="postText" class="review-field" rows="3" placeholder="Текст новости"></textarea>
       <label class="muted">Время дропа (необязательно)<input id="postDrop" type="datetime-local" class="review-field"></label>
       <button class="primary-btn" type="button" id="postSave">Опубликовать</button>
-      <p class="muted" id="adminNote" aria-live="polite"></p>
-      <div id="adminList"></div>
+      <div id="postAdmin"></div></div>
+      <div class="pane" id="panePeople" hidden><h3 class="catalog-title" id="peopleTitle">Люди</h3><div id="peopleList"></div></div>
     </section>
 
     <section class="screen" id="info" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>О магазине</h2><span></span></div>
-      <p class="muted">📍Ижевск📍</p>
+      
       <p class="logo small-logo"><span class="logo-first">There’s</span><span class="logo-second">style</span></p>
       <p class="info-text">Магазин современной одежды для тех, кто ценит стиль.</p>
+      <button class="primary-btn outline-btn" type="button" data-go="policy">Политика обработки данных</button>
+      <p class="muted info-city">📍Ижевск📍</p>
     </section>
 
     <section class="screen" id="support" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Поддержка</h2><span></span></div>
       <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4a8 8 0 0116 0v4M4 13h3v6H4zM17 13h3v6h-3zM18 19c0 2-2 2.500-5 2.500"/></svg><h3>Нужна помощь?</h3><p>Мы всегда на связи и готовы<br>помочь вам.</p>
-        <button class="primary-btn" type="button" id="writeUs">Написать нам</button>
+        <button class="primary-btn" type="button" data-go="chat">Чат поддержки</button>
+        <button class="primary-btn outline-btn" type="button" id="writeUs">Написать нам</button>
         <p id="supportNote" aria-live="polite"></p></div>
     </section>
     <section class="screen" id="product" hidden>
       <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Товар</h2><span></span></div>
       <div id="productBody"></div>
+      <button class="primary-btn outline-btn" type="button" id="chartBtn" hidden>Размерная сетка</button>
+      <img id="chartImg" class="chart" alt="Размерная сетка" hidden>
+      <button class="primary-btn outline-btn" type="button" data-go="ask" id="askCount">Вопросы</button>
       <button class="primary-btn outline-btn" type="button" data-go="goods" id="productScore">Отзывы о товаре</button>
     </section>
 
