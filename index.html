@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=7">
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="script.js" defer></script>
-  <script src="reviews.js" defer></script>
-  <script src="admin.js" defer></script>
+  <script src="script.js?v=7" defer></script>
+  <script src="reviews.js?v=7" defer></script>
+  <script src="admin.js?v=7" defer></script>
 </head>
 <body>
 
@@ -51,6 +51,7 @@
           <span class="logo-second">style</span>
         </h1>
         <p class="tagline">ОДЕЖДА • СТИЛЬ • ТЫ</p>
+        <p class="muted hero-about">There’s style — магазин одежды со вкусом.</p>
       </div>
 
       <div class="hero-photo">
@@ -79,12 +80,12 @@
 
     <!-- О магазине -->
     <section class="home-catalog" id="about" aria-label="Каталог">
-      <p class="muted">There’s style — магазин одежды со вкусом.</p>
-      <p class="muted">📍Ижевск📍</p>
+      <div id="postList"></div>
       <h2 class="catalog-title">Каталог</h2>
       <div class="grid" id="homeGrid"></div>
       <button class="primary-btn" type="button" data-go="reviews" id="reviewsOpen">Отзывы о магазине</button>
       <button class="primary-btn" type="button" data-go="admin" id="adminOpen" hidden>Админ-панель</button>
+      <p class="muted city">📍Ижевск📍</p>
     </section>
 
     </div>
@@ -124,17 +125,38 @@
       <h3 class="catalog-title" id="pendingTitle" hidden></h3>
       <div id="pendingList"></div>
       <h3 class="catalog-title" id="shopScore">Оценка магазина</h3>
+      <div id="shopForm">
       <select id="shopRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
       <textarea id="shopText" class="review-field" rows="3" maxlength="500" placeholder="Ваш отзыв о магазине"></textarea>
       <button class="primary-btn" type="button" id="shopSend">Отправить</button>
+      </div>
+      <div id="myShop"></div>
       <div id="reviewList"></div>
       <h3 class="catalog-title">Отзывы о товарах</h3>
       <div id="itemReviewList"></div>
     </section>
 
+    <section class="screen" id="goods" hidden>
+      <div class="screen-head"><button type="button" data-go="product" aria-label="Назад">←</button><h2>Оценки и отзывы</h2><span></span></div>
+      <button class="primary-btn outline-btn" type="button" data-go="product">Назад к товару</button>
+      <h3 class="catalog-title" id="goodsScore"></h3>
+      <select id="sort" class="review-field" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="high">Высокая оценка</option><option value="low">Низкая оценка</option></select>
+      <label class="muted"><input type="checkbox" id="onlyPhoto"> Только с фото</label>
+      <div id="reviewForm" hidden>
+        <select id="reviewRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+        <label class="muted">Фото <input type="file" id="reviewPhoto" accept="image/*" class="review-field"></label>
+        <textarea id="reviewText" class="review-field" rows="4" maxlength="500" placeholder="Ваш отзыв"></textarea>
+        <button class="primary-btn" type="button" id="reviewSend">Отправить</button>
+      </div>
+      <p class="muted" id="productReviewNote" aria-live="polite"></p>
+      <div id="myProduct"></div>
+      <div id="productReviews"></div>
+    </section>
+
     <section class="screen" id="new" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="Назад">←</button><h2>Новинки</h2><span></span></div>
-      <div id="postList"></div>
+      <div class="grid" id="newGrid"></div>
+      <p class="muted" id="newEmpty">Новинок пока нет</p>
     </section>
 
     <section class="screen" id="admin" hidden>
@@ -174,15 +196,7 @@
     <section class="screen" id="product" hidden>
       <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Товар</h2><span></span></div>
       <div id="productBody"></div>
-      <h3 class="catalog-title" id="productScore">Отзывы о товаре</h3>
-      <div id="reviewForm" hidden>
-        <select id="reviewRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
-        <label class="muted">Фото <input type="file" id="reviewPhoto" accept="image/*" class="review-field"></label>
-        <textarea id="reviewText" class="review-field" rows="4" maxlength="500" placeholder="Ваш отзыв"></textarea>
-        <button class="primary-btn" type="button" id="reviewSend">Отправить</button>
-      </div>
-      <p class="muted" id="productReviewNote" aria-live="polite"></p>
-      <div id="productReviews"></div>
+      <button class="primary-btn outline-btn" type="button" data-go="goods" id="productScore">Отзывы о товаре</button>
     </section>
 
     <section class="screen" id="order" hidden>
