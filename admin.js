@@ -1,10 +1,10 @@
 // уменьшаем фото до 600px, чтобы оно помещалось в базу
-async function shrink(file) {
+async function shrink(file, max = 600) {
   if (!file) return '';
   const img = new Image();
   img.src = URL.createObjectURL(file);
   await img.decode();
-  const k = Math.min(1, 600 / Math.max(img.width, img.height));
+  const k = Math.min(1, max / Math.max(img.width, img.height));
   const canvas = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
   canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', 0.7);
@@ -26,10 +26,10 @@ async function loadContent() {
     const { admin, items, posts, news } = await api({ action: 'content' });
     const added = items.map((i) => ({
       id: Number(i.id), name: clean(i.name), price: Number(i.price), color: clean(i.color), info: clean(i.info),
-      type: clean(i.type), pos: Number(i.pos) || 100, sku: '#' + i.id.slice(-4), image: i.image,
+      type: clean(i.type), pos: Number(i.pos) || 100, sku: '#' + i.id.slice(-4).padStart(4, '0'), image: i.image,
       sizes: String(i.sizes).split(',').map((s) => clean(s).trim()).filter(Boolean),
     }));
-    products.splice(0, products.length, ...[...codeProducts, ...added].sort((a, b) => a.pos - b.pos || b.id - a.id));
+    products.splice(0, products.length, ...[...codeProducts.filter((c) => !added.some((a) => a.id === c.id)), ...added].sort((a, b) => a.pos - b.pos || b.id - a.id));
     newIds = news.map(Number);
     render();
     renderNew();
@@ -50,9 +50,10 @@ async function loadContent() {
       ...products.map((p) => {
         const isNew = newIds.includes(p.id);
         const added = items.some((i) => Number(i.id) === p.id);
-        return box(p.name, isNew ? 'В новинках' : '', [[isNew ? 'Убрать из новинок' : 'В новинки', flag(p.id, !isNew)], ...(added ? [['Удалить', remove(String(p.id))]] : [])]);
-      }),
-      ...posts.map((p) => box('Новость', p.text, [['Удалить', remove(p.id)]])));
+        return box(p.name, `${rub(p.price)}${isNew ? ' · в новинках' : ''}`, [['Изменить', () => editItem(p)], [isNew ? 'Убрать из новинок' : 'В новинки', flag(p.id, !isNew)], ...(added ? [['Удалить', remove(String(p.id))]] : [])]);
+      }));
+    byId('postAdmin').replaceChildren(
+      ...posts.map((p) => box(`Новость от ${day(p.id * 1000)}`, p.text, [['Удалить', remove(p.id)]])));
   } catch (e) { byId('postList').textContent = e.message; }
 }
 
@@ -64,10 +65,23 @@ function tick() {
 }
 setInterval(tick, 1000);
 
+let editingItem = null; // товар, который редактируем
+function editItem(p) {
+  editingItem = p;
+  for (const [field, value] of Object.entries({ Name: p.name, Price: p.price, Sizes: p.sizes.join(', '), Color: p.color, Info: p.info, Type: p.type, Pos: p.pos })) byId('item' + field).value = value;
+  byId('itemSave').textContent = 'Сохранить изменения';
+  byId('itemName').scrollIntoView({ block: 'center' });
+}
+
 async function publish(kind, button, makeData) {
   button.disabled = true;
   try {
-    await api({ action: 'save', kind, data: await makeData() });
+    await api({ action: 'save', kind, id: kind === 'item' && editingItem ? String(editingItem.id) : '', data: await makeData() });
+    if (kind === 'item') {
+      editingItem = null;
+      byId('itemSave').textContent = 'Выложить товар';
+      for (const f of ['Photo', 'Name', 'Price', 'Sizes', 'Color', 'Info', 'Pos']) byId('item' + f).value = '';
+    }
     byId('adminNote').textContent = 'Опубликовано';
     await loadContent();
   } catch (e) { byId('adminNote').textContent = e.message; }
@@ -76,7 +90,7 @@ async function publish(kind, button, makeData) {
 
 const val = (id) => byId(id).value.trim();
 byId('itemSave').onclick = (e) => publish('item', e.target, async () => {
-  const image = await shrink(byId('itemPhoto').files[0]);
+  const image = await shrink(byId('itemPhoto').files[0]) || editingItem?.image;
   if (!image || !val('itemName') || !(Number(val('itemPrice')) > 0) || !val('itemSizes')) throw new Error('Нужны фото, название, цена и размеры');
   return { image, name: val('itemName'), price: Number(val('itemPrice')), sizes: val('itemSizes'), color: val('itemColor'), info: val('itemInfo'), type: val('itemType'), pos: Number(val('itemPos')) };
 });
