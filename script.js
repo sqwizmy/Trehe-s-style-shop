@@ -18,7 +18,7 @@ const products = [
     info: 'Чёрный пуховик с капюшоном, молнией, боковыми карманами и вышитым логотипом.', image: 'assets/stussy-puffer.jpg' },
 ];
 const SUPPORT_ID = '8434410727';
-const SUPPORT_USERNAME = ''; // имя без @: тогда текст заказа подставится в чат сам
+const SUPPORT_USERNAME = 'Tstyle_manager'; // имя без @: тогда текст заказа подставится в чат сам
 
 const $ = (id) => document.getElementById(id);
 const rub = (n) => n.toLocaleString('ru-RU') + ' ₽';
@@ -52,7 +52,9 @@ function renderProduct() {
     <button class="primary-btn outline-btn" type="button" data-buy="cart">В корзину</button>`;
 }
 
+let orderItems = [];
 function makeOrder(items) {
+  orderItems = [...items];
   let total = 0;
   const lines = items.map(({ id, size, quantity }) => {
     const p = products.find((item) => item.id === id);
@@ -112,28 +114,6 @@ function render() {
 // ---------- Профиль ----------
 // Данные о пользователе присылает сам Telegram
 const user = tg?.initDataUnsafe?.user;
-let orders = load('orders'); // [{ date, text }]
-
-function renderProfile() {
-  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'Гость';
-  $('userName').textContent = name; // textContent не выполняет чужой HTML
-
-  if (user?.photo_url) {
-    const img = document.createElement('img');
-    img.src = user.photo_url;
-    img.alt = '';
-    img.onerror = () => { $('avatar').textContent = name[0]; };
-    $('avatar').replaceChildren(img);
-  } else {
-    $('avatar').textContent = name[0]; // нет фото: первая буква имени
-  }
-}
-
-function renderOrders() {
-  $('orderList').innerHTML = orders.length
-    ? orders.map((o) => `<div class="order"><b>${o.date}</b><p>${o.text}</p></div>`).join('')
-    : '<p class="muted">Заказов пока нет</p>';
-}
 
 // ---------- Меню и экраны ----------
 const menu = $('menu');
@@ -167,12 +147,6 @@ $('writeUs').addEventListener('click', () => openSupport());
 $('sendOrder').addEventListener('click', () => {
   const text = $('orderText').textContent;
 
-  // запоминаем заказ (новые сверху), повтор того же текста не добавляем
-  if (orders[0]?.text !== text) {
-    orders.unshift({ date: new Date().toLocaleDateString('ru-RU'), text });
-    save('orders', orders);
-    renderOrders();
-  }
   $('orderNote').textContent = copy(text)
     ? 'Текст скопирован. Вставьте его в чат поддержки.'
     : 'Выделите текст заказа и скопируйте его вручную.';
@@ -227,5 +201,4 @@ document.addEventListener('click', (event) => {
 
 render();
 renderProfile();
-renderOrders();
 show('home');
