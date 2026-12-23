@@ -13,17 +13,26 @@ async function shrink(file) {
 const clean = (s) => String(s ?? '').replace(/[<>"&]/g, '');
 const codeProducts = products.map((p) => ({ ...p, pos: 100 })); // товары из script.js
 let drops = [];
+let newIds = [];
+function renderNew() {
+  const list = products.filter((p) => newIds.includes(p.id));
+  byId('newGrid').innerHTML = list.map(card).join('');
+  byId('newEmpty').hidden = list.length > 0;
+}
+document.addEventListener('click', renderNew);
 
 async function loadContent() {
   try {
-    const { admin, items, posts } = await api({ action: 'content' });
+    const { admin, items, posts, news } = await api({ action: 'content' });
     const added = items.map((i) => ({
       id: Number(i.id), name: clean(i.name), price: Number(i.price), color: clean(i.color), info: clean(i.info),
       type: clean(i.type), pos: Number(i.pos) || 100, sku: '#' + i.id.slice(-4), image: i.image,
       sizes: String(i.sizes).split(',').map((s) => clean(s).trim()).filter(Boolean),
     }));
     products.splice(0, products.length, ...[...codeProducts, ...added].sort((a, b) => a.pos - b.pos || b.id - a.id));
+    newIds = news.map(Number);
     render();
+    renderNew();
     byId('adminOpen').hidden = !admin;
 
     drops = [];
@@ -33,12 +42,17 @@ async function loadContent() {
       if (p.drop) drops.push({ time: new Date(p.drop).getTime(), el: el.querySelector('b') });
       return el;
     }));
-    if (!posts.length) byId('postList').textContent = 'Новостей пока нет';
     tick();
 
     const remove = (id) => () => api({ action: 'remove', id }).then(loadContent).catch((e) => alert(e.message));
-    byId('adminList').replaceChildren(...[...items.map((i) => box('Товар', i.name, [['Удалить', remove(i.id)]])),
-      ...posts.map((p) => box('Новость', p.text, [['Удалить', remove(p.id)]]))]);
+    const flag = (id, value) => () => api({ action: 'flag', id: String(id), value }).then(loadContent).catch((e) => alert(e.message));
+    byId('adminList').replaceChildren(
+      ...products.map((p) => {
+        const isNew = newIds.includes(p.id);
+        const added = items.some((i) => Number(i.id) === p.id);
+        return box(p.name, isNew ? 'В новинках' : '', [[isNew ? 'Убрать из новинок' : 'В новинки', flag(p.id, !isNew)], ...(added ? [['Удалить', remove(String(p.id))]] : [])]);
+      }),
+      ...posts.map((p) => box('Новость', p.text, [['Удалить', remove(p.id)]])));
   } catch (e) { byId('postList').textContent = e.message; }
 }
 
