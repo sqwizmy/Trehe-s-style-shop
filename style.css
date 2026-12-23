@@ -410,3 +410,7 @@ a.primary-btn { display: inline-block; text-decoration: none; }
 .order .primary-btn { margin: 12px 8px 0 0; padding: 10px 16px; }
 
 .order img { display: block; width: 100%; margin-top: 10px; border-radius: 12px; }
+
+.hero-about { margin-top: 36px; }
+.scroll-hint { translate: 0 32px; }
+.city { margin-top: 32px; text-align: center; }
