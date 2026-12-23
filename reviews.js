@@ -45,13 +45,20 @@ function reviewBox(r, admin, reload) {
   return el;
 }
 
+const score = (label, list) => list.length
+  ? `${label}: ★ ${(list.reduce((sum, r) => sum + r.rating, 0) / list.length).toFixed(1)} (${list.length})`
+  : `${label}: пока нет оценок`;
+
 async function loadReviews() {
   try {
     const { admin, reviews, pending } = await api({ action: 'list' });
     byId('pendingTitle').hidden = !pending.length;
     byId('pendingTitle').textContent = `На проверке: ${pending.length}`;
     byId('pendingList').replaceChildren(...pending.map((r) => reviewBox(r, admin, loadReviews)));
-    byId('reviewList').replaceChildren(...reviews.map((r) => reviewBox(r, admin, loadReviews)));
+    const shop = reviews.filter((r) => !r.product);
+    byId('shopScore').textContent = score('Оценка магазина', shop);
+    byId('reviewList').replaceChildren(...shop.map((r) => reviewBox(r, admin, loadReviews)));
+    byId('itemReviewList').replaceChildren(...reviews.filter((r) => r.product).map((r) => reviewBox(r, admin, loadReviews)));
     byId('reviewNote').textContent = reviews.length ? '' : 'Отзывов пока нет';
   } catch (e) { byId('reviewNote').textContent = e.message; }
 }
@@ -65,6 +72,7 @@ async function loadProductReviews() {
     if (product !== current.id) return;
     const own = reviews.filter((r) => r.product === product);
     byId('productReviews').replaceChildren(...own.map((r) => reviewBox(r, admin, loadProductReviews)));
+    byId('productScore').textContent = score('Оценка товара', own);
     byId('reviewForm').hidden = !canReview;
     byId('productReviewNote').textContent = canReview ? '' : 'Отзыв можно оставить после получения товара';
   } catch (e) { byId('productReviewNote').textContent = e.message; }
@@ -108,4 +116,14 @@ byId('reviewSend').onclick = async () => {
     byId('productReviewNote').textContent = 'Спасибо! Отзыв отправлен на проверку.';
   } catch (e) { byId('productReviewNote').textContent = e.message; }
   byId('reviewSend').disabled = false;
+};
+
+byId('shopSend').onclick = async () => {
+  byId('shopSend').disabled = true;
+  try {
+    await api({ action: 'add', product: 0, title: 'Магазин', text: byId('shopText').value, rating: byId('shopRating').value });
+    byId('shopText').value = '';
+    byId('reviewNote').textContent = 'Спасибо! Отзыв отправлен на проверку.';
+  } catch (e) { byId('reviewNote').textContent = e.message; }
+  byId('shopSend').disabled = false;
 };
