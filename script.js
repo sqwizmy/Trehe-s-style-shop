@@ -88,7 +88,10 @@ function copy(text) {
 }
 
 function render() {
-  const shown = products.filter((p) => filter === 'all' || p.type === filter);
+  const query = $('search').value.trim().toLowerCase();
+  const sort = $('catSort').value;
+  const shown = products.filter((p) => (filter === 'all' || p.type === filter) && p.name.toLowerCase().includes(query));
+  if (sort) shown.sort((a, b) => (sort === 'cheap' ? a.price - b.price : sort === 'expensive' ? b.price - a.price : b.id - a.id));
   $('grid').innerHTML = shown.map(card).join('');
   $('noItems').hidden = shown.length > 0;
 
@@ -209,6 +212,8 @@ document.addEventListener('click', (event) => {
   save('favorites', favorites);
   render();
 });
+
+$('search').oninput = $('catSort').onchange = render;
 
 render();
 renderProfile();
