@@ -80,9 +80,10 @@
     <!-- О магазине -->
     <section class="home-catalog" id="about" aria-label="Каталог">
       <p class="muted">There’s style — магазин одежды со вкусом.</p>
+      <p class="muted">📍Ижевск📍</p>
       <h2 class="catalog-title">Каталог</h2>
       <div class="grid" id="homeGrid"></div>
-      <button class="primary-btn" type="button" data-go="reviews">Отзывы</button>
+      <button class="primary-btn" type="button" data-go="reviews" id="reviewsOpen">Отзывы о магазине</button>
       <button class="primary-btn" type="button" data-go="admin" id="adminOpen" hidden>Админ-панель</button>
     </section>
 
@@ -122,8 +123,13 @@
       <p class="muted" id="reviewNote" aria-live="polite"></p>
       <h3 class="catalog-title" id="pendingTitle" hidden></h3>
       <div id="pendingList"></div>
-      <h3 class="catalog-title">Отзывы покупателей</h3>
+      <h3 class="catalog-title" id="shopScore">Оценка магазина</h3>
+      <select id="shopRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      <textarea id="shopText" class="review-field" rows="3" maxlength="500" placeholder="Ваш отзыв о магазине"></textarea>
+      <button class="primary-btn" type="button" id="shopSend">Отправить</button>
       <div id="reviewList"></div>
+      <h3 class="catalog-title">Отзывы о товарах</h3>
+      <div id="itemReviewList"></div>
     </section>
 
     <section class="screen" id="new" hidden>
@@ -154,6 +160,7 @@
 
     <section class="screen" id="info" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>О магазине</h2><span></span></div>
+      <p class="muted">📍Ижевск📍</p>
       <p class="logo small-logo"><span class="logo-first">There’s</span><span class="logo-second">style</span></p>
       <p class="info-text">Магазин современной одежды для тех, кто ценит стиль.</p>
     </section>
@@ -167,7 +174,7 @@
     <section class="screen" id="product" hidden>
       <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Товар</h2><span></span></div>
       <div id="productBody"></div>
-      <h3 class="catalog-title">Отзывы о товаре</h3>
+      <h3 class="catalog-title" id="productScore">Отзывы о товаре</h3>
       <div id="reviewForm" hidden>
         <select id="reviewRating" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
         <label class="muted">Фото <input type="file" id="reviewPhoto" accept="image/*" class="review-field"></label>
@@ -180,7 +187,7 @@
 
     <section class="screen" id="order" hidden>
       <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Заказ</h2><span></span></div>
-      <p class="muted">Отправьте этот текст в поддержку:</p>
+      <p class="muted">Ваш заказ:</p>
       <pre id="orderText"></pre>
       <button class="primary-btn" type="button" id="sendOrder">Скопировать и открыть чат</button>
       <p class="muted" id="orderNote" aria-live="polite"></p>
