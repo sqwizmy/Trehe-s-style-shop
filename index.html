@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=16">
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="script.js?v=14" defer></script>
-  <script src="reviews.js?v=14" defer></script>
-  <script src="admin.js?v=14" defer></script>
-  <script src="shop.js?v=14" defer></script>
-  <script src="chat.js?v=14" defer></script>
-  <script src="ui.js?v=14" defer></script>
+  <script src="script.js?v=16" defer></script>
+  <script src="reviews.js?v=16" defer></script>
+  <script src="admin.js?v=16" defer></script>
+  <script src="shop.js?v=16" defer></script>
+  <script src="chat.js?v=16" defer></script>
+  <script src="ui.js?v=16" defer></script>
 </head>
 <body>
 
@@ -170,13 +170,18 @@
     <section class="screen" id="chat" hidden>
       <div class="screen-head"><button type="button" data-go="support" aria-label="Назад">←</button><h2 id="chatTitle">Чат</h2><span></span></div>
       <button class="primary-btn outline-btn" type="button" id="chatBack">Назад</button>
-      <button class="primary-btn outline-btn" type="button" id="asUser" hidden>Проверить как покупатель</button>
       <div class="chips" id="chatFilter" hidden><button type="button" data-f="all" aria-pressed="true">Все</button><button type="button" data-f="unread">Непрочитанные</button><button type="button" data-f="read">Прочитанные</button><button type="button" data-f="open">Не отвечены</button><button type="button" data-f="answered">Отвечены</button><button type="button" data-f="solved">Решённые</button></div>
       <div id="dialogs"></div>
       <div id="messages" aria-live="polite"></div>
+      <div id="rateForm" class="order" hidden>
+        <b>Оцените решение вопроса</b>
+        <select id="rateStars" class="review-field" aria-label="Оценка"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+        <textarea id="rateText" class="review-field" rows="2" maxlength="500" placeholder="Ваш отзыв о решении"></textarea>
+        <button class="primary-btn" type="button" id="rateSend">Отправить оценку</button>
+      </div>
       <div id="chatForm">
         <div class="send-row"><textarea id="chatText" class="review-field" rows="1" maxlength="1000" placeholder="Сообщение"></textarea><button type="button" id="chatSend" aria-label="Отправить">➤</button></div>
-        <button class="primary-btn outline-btn" type="button" id="chatClose" hidden>Завершить чат (с текстом из поля)</button>
+        <button class="primary-btn outline-btn" type="button" id="chatClose" hidden>Завершить чат (в поле напишите решение)</button>
       </div>
       <p class="muted" id="chatNote"></p>
     </section>
@@ -232,6 +237,8 @@
         <button type="button" class="order" data-pane="paneItems">Товары</button>
         <button type="button" class="order" data-pane="paneStock">Наличие</button>
         <button type="button" class="order" data-pane="paneNews">Новости</button>
+        <button type="button" class="order" data-pane="paneSupport">Оценки поддержки</button>
+        <button type="button" class="order" data-pane="paneBans">Баны и муты</button>
         <button type="button" class="order" data-pane="panePeople">Люди <b id="cPeople"></b></button>
       </div>
       <p class="muted" id="adminNote" aria-live="polite"></p>
@@ -260,6 +267,8 @@
       <label class="muted">Время дропа (необязательно)<input id="postDrop" type="datetime-local" class="review-field"></label>
       <button class="primary-btn" type="button" id="postSave">Опубликовать</button>
       <div id="postAdmin"></div></div>
+      <div class="pane" id="paneSupport" hidden><h3 class="catalog-title" id="supportScore">Оценки поддержки</h3><div id="ratingList"></div></div>
+      <div class="pane" id="paneBans" hidden><h3 class="catalog-title">Баны и муты</h3><div id="punishedList"></div></div>
       <div class="pane" id="panePeople" hidden><h3 class="catalog-title" id="peopleTitle">Люди</h3><div id="peopleList"></div></div>
     </section>
 
@@ -308,6 +317,8 @@
       <button class="primary-btn outline-btn" type="button" id="agreeNo">Не сейчас</button>
     </div>
   </div>
+
+  <div class="ban-screen" id="banScreen" hidden><h2>Вы забанены</h2><p id="banText"></p></div>
 
   <nav class="tabbar" id="tabbar" hidden><button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Главная</span></button><button type="button" data-go="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Каталог</span></button><button type="button" data-go="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.8C3 6 5 4.5 7.3 4.5c2 0 3.6 1.2 4.7 3 1.1-1.8 2.7-3 4.7-3C19 4.5 21 6 21 8.8 21 14.5 12 20 12 20z"/></svg><span>Избранное</span></button><button type="button" data-go="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM8.500 10V7a3.500 3.500 0 017 0v3"/></svg><span>Корзина</span></button><button type="button" data-go="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg><span>О магазине</span></button></nav>
 
