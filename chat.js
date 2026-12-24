@@ -35,20 +35,29 @@ async function loadChat() {
     byId('chatFilter').hidden = byId('dialogs').hidden = !inbox;
     byId('messages').hidden = byId('chatForm').hidden = inbox;
     byId('chatBack').hidden = !(asUser || (chatAdmin && id));
-    byId('asUser').hidden = !inbox;
     byId('chatClose').hidden = !(chatAdmin && id);
     byId('chatTitle').textContent = inbox ? 'Диалоги' : chatAdmin ? data.name : 'Поддержка';
     if (inbox) { dialogs = data.dialogs; drawDialogs(); return; }
-    const state = `${id}-${data.messages.length}-${data.solved}`;
+    const talk = data.messages.slice(data.messages.map((m) => m.from).lastIndexOf('end') + 1);
+    const canClose = ['user', 'shop'].every((f) => talk.some((m) => m.from === f));
+    byId('chatClose').disabled = !canClose;
+    byId('rateForm').hidden = chatAdmin || !data.solved || data.rated;
+    const state = `${id}-${data.messages.length}-${data.solved}-${data.read}`;
     if (state === shown) return;
     shown = state;
-    const list = data.messages.map((m) => (m.from === 'end' ? bubble(m.text, 'sys', m.time)
-      : bubble(m.text, (m.from === 'shop') === chatAdmin ? 'mine' : '', m.time)));
+    const hello = () => bubble('Чем могу помочь?', chatAdmin ? 'mine' : '');
+    const list = data.messages.flatMap((m, n) => {
+      if (m.from === 'end') return [bubble(m.text, 'sys', m.time)];
+      const mine = (m.from === 'shop') === chatAdmin;
+      const el = bubble(m.text, mine ? 'mine' : '', m.time);
+      // ✓ доставлено, ✓✓ прочитано
+      if (mine) el.querySelector('small')?.append(m.time <= data.read ? ' ✓✓' : ' ✓');
+      // у магазина приветствие стоит в начале каждого вопроса
+      return chatAdmin && (n === 0 || data.messages[n - 1].from === 'end') ? [hello(), el] : [el];
+    });
     if (!chatAdmin) {
-      // решённый вопрос исчезает, остаётся уведомление и новый чистый чат
       if (data.solved) list.push(bubble(`Вопрос №${data.solved} решён. Если не решили ваш вопрос, пишите повторно.`, 'sys'));
-      list.push(bubble('Чем могу помочь?', ''));
-      if (data.messages.length) list.unshift(list.pop());
+      if (data.messages.length) list.unshift(hello()); else list.push(hello());
     }
     byId('messages').replaceChildren(...list);
     byId('chatSend').scrollIntoView({ block: 'nearest' });
@@ -68,17 +77,17 @@ async function sendChat(action) {
   if (!text && action === 'send') return;
   byId('chatSend').disabled = byId('chatClose').disabled = true;
   try {
+    if (!chatAdmin) window.Telegram?.WebApp?.requestWriteAccess?.(); // чтобы бот мог написать
     await api({ action, id: dialogId, text, asUser });
     byId('chatText').value = '';
     shown = '';
     await loadChat();
   } catch (e) { byId('chatNote').textContent = e.message; }
-  byId('chatSend').disabled = byId('chatClose').disabled = false;
+  byId('chatSend').disabled = false; // кнопку завершения включает loadChat
 }
 
 byId('chatSend').onclick = () => sendChat('send');
 byId('chatClose').onclick = () => sendChat('close');
-byId('asUser').onclick = () => { asUser = true; openChat(); };
 byId('chatBack').onclick = () => { asUser = false; openChat(); };
 
 document.addEventListener('click', (e) => {
@@ -91,3 +100,12 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-go="chat"]')) { asUser = false; openChat(); }
 });
 setInterval(() => { if (!byId('chat').hidden && !document.hidden) loadChat(); }, 5000);
+
+byId('rateSend').onclick = async () => {
+  try {
+    await api({ action: 'rate', rating: byId('rateStars').value, text: byId('rateText').value });
+    byId('rateText').value = '';
+    byId('rateForm').hidden = true;
+    toast('Спасибо за оценку!');
+  } catch (e) { byId('chatNote').textContent = e.message; }
+};
