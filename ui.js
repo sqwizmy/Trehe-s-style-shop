@@ -99,6 +99,13 @@ function personCard(p) {
   const reason = Object.assign(make('input', 'review-field'), { placeholder: 'Причина' });
   const button = (label, action) => Object.assign(make('button', 'primary-btn', label), { type: 'button',
     onclick: () => api({ action, id: p.id, hours: hours.value, reason: reason.value }).then(loadPeople).catch((e) => alert(e.message)) });
+  el.append(Object.assign(make('button', 'primary-btn', 'Написать'), { type: 'button', onclick: () => {
+    show('chat');
+    dialogId = 'c_' + p.id.slice(2);
+    shown = '';
+    byId('messages').replaceChildren();
+    loadChat();
+  } }));
   el.append(hours, reason,
     muted ? button('Снять мут', 'unmute') : button('Мут (поддержка)', 'mute'),
     banned ? button('Разбанить', 'unban') : button('Бан (весь магазин)', 'ban'));
