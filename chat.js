@@ -55,6 +55,7 @@ async function loadChat() {
       // у магазина приветствие стоит в начале каждого вопроса
       return chatAdmin && (n === 0 || data.messages[n - 1].from === 'end') ? [hello(), el] : [el];
     });
+    if (chatAdmin && !data.messages.length) list.push(hello());
     if (!chatAdmin) {
       if (data.solved) list.push(bubble(`Вопрос №${data.solved} решён. Если не решили ваш вопрос, пишите повторно.`, 'sys'));
       if (data.messages.length) list.unshift(hello()); else list.push(hello());
