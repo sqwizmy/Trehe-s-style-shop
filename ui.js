@@ -85,25 +85,34 @@ async function loadCounts() {
 
 const moment = (t) => new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+const active = (p) => p && p.until > Date.now();
+const untilText = (p) => (p.until - Date.now() > 5e10 ? 'навсегда' : 'до ' + moment(p.until));
+const punishText = (label, p) => `\n${label} с ${moment(p.at)}, ${untilText(p)}\nПричина: ${p.reason}`;
+
 function personCard(p) {
-  const banned = p.ban && p.ban.until > Date.now();
+  const muted = active(p.mute);
+  const banned = active(p.ban);
   const el = box(p.name + (p.username ? ' @' + p.username : ''), `Регистрация: ${moment(p.first)}\nБыл в приложении: ${moment(p.last)}`
-    + (banned ? `\nБан с ${moment(p.ban.at)} до ${moment(p.ban.until)}\nПричина: ${p.ban.reason}` : ''));
-  const button = (label, body) => Object.assign(make('button', 'primary-btn', label), { type: 'button', onclick: () => api(body()).then(loadPeople).catch((e) => alert(e.message)) });
-  if (banned) el.append(button('Разбанить', () => ({ action: 'unban', id: p.id })));
-  else {
-    const hours = make('select', 'review-field');
-    for (const [label, value] of [['1 день', 24], ['7 дней', 168], ['30 дней', 720], ['Навсегда', 876000]]) hours.add(new Option(label, value));
-    const reason = Object.assign(make('input', 'review-field'), { placeholder: 'Причина бана' });
-    el.append(hours, reason, button('Забанить', () => ({ action: 'ban', id: p.id, hours: hours.value, reason: reason.value })));
-  }
+    + (muted ? punishText('Мут', p.mute) : '') + (banned ? punishText('Бан', p.ban) : ''));
+  const hours = make('select', 'review-field');
+  for (const [label, value] of [['1 час', 1], ['1 день', 24], ['7 дней', 168], ['30 дней', 720], ['Навсегда', 876000]]) hours.add(new Option(label, value));
+  const reason = Object.assign(make('input', 'review-field'), { placeholder: 'Причина' });
+  const button = (label, action) => Object.assign(make('button', 'primary-btn', label), { type: 'button',
+    onclick: () => api({ action, id: p.id, hours: hours.value, reason: reason.value }).then(loadPeople).catch((e) => alert(e.message)) });
+  el.append(hours, reason,
+    muted ? button('Снять мут', 'unmute') : button('Мут (поддержка)', 'mute'),
+    banned ? button('Разбанить', 'unban') : button('Бан (весь магазин)', 'ban'));
   return el;
 }
 
 async function loadPeople() {
   try {
     const { people } = await api({ action: 'people' });
-    byId('peopleList').replaceChildren(...people.sort((a, b) => b.first - a.first).map(personCard));
+    people.sort((a, b) => b.first - a.first);
+    byId('peopleList').replaceChildren(...people.map(personCard));
+    const punished = people.filter((p) => active(p.ban) || active(p.mute));
+    byId('punishedList').replaceChildren(...punished.map(personCard));
+    if (!punished.length) byId('punishedList').textContent = 'Никто не наказан';
   } catch (e) { byId('adminNote').textContent = e.message; }
 }
 
@@ -112,9 +121,11 @@ async function loadMe() {
   try {
     const { first, ban } = await api({ action: 'me' });
     byId('userSince').textContent = first ? 'Регистрация: ' + moment(first) : '';
-    if (ban) toast(`Аккаунт заблокирован до ${moment(ban.until)}. Причина: ${ban.reason}`);
+    byId('banScreen').hidden = !ban; // бан закрывает весь магазин
+    if (ban) byId('banText').textContent = `Причина: ${ban.reason}\nЗабанен: ${moment(ban.at)}\nРазбан: ${ban.until - Date.now() > 5e10 ? 'никогда' : moment(ban.until)}`;
   } catch {}
 }
+setInterval(loadMe, 60000);
 loadMe();
 document.addEventListener('click', (e) => { if (e.target.closest('[data-go="profile"]')) loadMe(); });
 
@@ -123,7 +134,7 @@ document.addEventListener('click', (e) => {
   const pane = e.target.closest('[data-pane]')?.dataset.pane;
   if (!pane) return;
   document.querySelectorAll('.pane').forEach((el) => { el.hidden = el.id !== pane; });
-  if (pane === 'panePeople') loadPeople();
+  if (pane === 'panePeople' || pane === 'paneBans') loadPeople();
 });
 
 // ---------- согласия ----------
@@ -153,7 +164,7 @@ function askConsent() {
 
 // все отправки проходят через одну проверку
 api = async (body) => {
-  if (['order', 'add', 'ask', 'send'].includes(body.action)) {
+  if (['order', 'add', 'ask', 'send', 'rate'].includes(body.action)) {
     if (body.action === 'add' || body.action === 'ask') {
       const id = body.action === 'ask' ? 'pubAsk' : body.product ? 'pubProduct' : 'pubShop';
       if (!byId(id).checked) throw new Error('Отметьте согласие на публикацию');
@@ -172,3 +183,14 @@ byId('revoke').onclick = async () => {
     toast('Согласие отозвано. Чтобы удалить заказы и отзывы, напишите @Tstyle_manager');
   } catch (e) { toast(e.message); }
 };
+
+async function loadRatings() {
+  try {
+    const { ratings } = await api({ action: 'ratings' });
+    if (ratings.length) byId('supportScore').textContent = `Оценки поддержки: ★ ${(ratings.reduce((s, r) => s + r.rating, 0) / ratings.length).toFixed(1)}`;
+    byId('ratingList').replaceChildren(...ratings.sort((a, b) => b.time - a.time).map((r) =>
+      box(`Вопрос №${r.num} · ${'★'.repeat(r.rating)} · ${r.name}`, `${moment(r.time)}\nРешение: ${r.solution}\nОтзыв: ${r.text || '—'}`)));
+    if (!ratings.length) byId('ratingList').textContent = 'Оценок пока нет';
+  } catch (e) { byId('adminNote').textContent = e.message; }
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-pane="paneSupport"]')) loadRatings(); });
