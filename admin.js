@@ -1,3 +1,4 @@
+const day = (t) => new Date(t).toLocaleDateString('ru-RU');
 // уменьшаем фото до 600px, чтобы оно помещалось в базу
 async function shrink(file, max = 600) {
   if (!file) return '';
