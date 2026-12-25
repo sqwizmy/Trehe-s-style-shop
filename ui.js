@@ -73,7 +73,6 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------- админ: отделы, счётчики, люди ----------
-const day = (t) => new Date(t).toLocaleDateString('ru-RU');
 
 async function loadCounts() {
   try {
