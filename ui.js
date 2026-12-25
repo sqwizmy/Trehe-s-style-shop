@@ -77,7 +77,7 @@ document.addEventListener('click', (e) => {
 async function loadCounts() {
   try {
     const c = await api({ action: 'counts' });
-    for (const [id, n] of [['cOrders', c.orders], ['cChat', c.chat], ['cReviews', c.reviews], ['cQuestions', c.questions], ['cPeople', c.people]]) byId(id).textContent = n || '';
+    for (const [id, n] of [['cOrders', c.orders], ['cChat', c.chat], ['cReviews', c.reviews], ['cQuestions', c.questions], ['cPeople', c.people], ['cCalled', c.called]]) byId(id).textContent = n || '';
     byId('peopleTitle').textContent = `Зарегистрировано: ${c.people}`;
   } catch (e) { byId('adminNote').textContent = e.message; }
 }
@@ -184,7 +184,7 @@ function askConsent() {
 
 // все отправки проходят через одну проверку
 api = async (body) => {
-  if (['order', 'add', 'ask', 'send', 'rate'].includes(body.action)) {
+  if (['order', 'add', 'ask', 'send', 'rate', 'call', 'faq'].includes(body.action)) {
     if (body.action === 'add' || body.action === 'ask') {
       const id = body.action === 'ask' ? 'pubAsk' : body.product ? 'pubProduct' : 'pubShop';
       if (!byId(id).checked) throw new Error('Отметьте согласие на публикацию');
