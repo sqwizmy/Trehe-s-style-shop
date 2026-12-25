@@ -489,3 +489,18 @@ button.order { display: block; width: 100%; text-align: left; }
 .hero-photo img.patch { position: absolute; left: 14%; top: 75%; width: 18%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%) perspective(260px) rotateY(24deg) rotateX(6deg) rotate(-9deg); filter: brightness(.82) drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
 /* анимация главной ждёт, пока уйдут экран загрузки и окно согласия */
 body:has(#splash) .hero *, body:has(#welcome:not([hidden])) .hero * { animation-play-state: paused !important; }
+.faq-chips { flex-wrap: wrap; margin-top: 10px; }
+#chat .faq-chips { flex-wrap: wrap; overflow: visible; }
+.faq summary { font-weight: 700; cursor: pointer; }
+.faq p { margin-top: 8px; }
+.msg em { display: block; margin-bottom: 4px; font-size: 11px; font-style: normal; font-weight: 700; color: #ffc933; }
+.who { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+.who span { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: #333; color: #fff; font-weight: 700; }
+.who img { width: 100%; height: 100%; margin: 0; border-radius: 50%; object-fit: cover; }
+.typing { min-height: 18px; margin-top: 8px; font-size: 12px; color: var(--gray); }
+.tick { letter-spacing: -2px; }
+.tick.read { color: #2f9bff; font-weight: 700; }
+.msg.dots i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #aaa; animation: dot 1s infinite; }
+.msg.dots i:nth-of-type(2) { animation-delay: .2s; }
+.msg.dots i:nth-of-type(3) { animation-delay: .4s; }
+@keyframes dot { 50% { transform: translateY(-5px); opacity: .4; } }
