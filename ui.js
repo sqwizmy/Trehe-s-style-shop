@@ -264,7 +264,7 @@ byId('inviteShare').onclick = () => {
   else window.open(url);
 };
 byId('inviteCopy').onclick = () => navigator.clipboard.writeText(invite).then(() => toast('Ссылка скопирована'), () => toast('Не получилось скопировать'));
-document.addEventListener('click', (e) => { if (e.target.closest('[data-go="profile"]')) loadInvite(); });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-go="invite"]')) loadInvite(); });
 
 // ---------- значок на экране телефона ----------
 document.addEventListener('click', (e) => {
