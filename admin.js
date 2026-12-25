@@ -23,7 +23,7 @@ document.addEventListener('click', renderNew);
 
 async function loadContent() {
   try {
-    const { admin, items, posts, news } = await api({ action: 'content' });
+    const { admin, owner, items, posts, news } = await api({ action: 'content' });
     const added = items.map((i) => ({
       id: Number(i.id), name: clean(i.name), price: Number(i.price), color: clean(i.color), info: clean(i.info),
       type: clean(i.type), pos: Number(i.pos) || 100, sku: '#' + i.id.slice(-4).padStart(4, '0'), image: i.image,
@@ -34,6 +34,7 @@ async function loadContent() {
     render();
     renderNew();
     byId('adminOpen').hidden = !admin;
+    document.body.classList.toggle('not-owner', !owner);
 
     drops = [];
     byId('postList').replaceChildren(...posts.sort((a, b) => b.id - a.id).map((p) => {
