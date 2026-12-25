@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=38">
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="script.js?v=29" defer></script>
-  <script src="reviews.js?v=29" defer></script>
-  <script src="admin.js?v=29" defer></script>
-  <script src="shop.js?v=29" defer></script>
-  <script src="chat.js?v=29" defer></script>
-  <script src="ui.js?v=29" defer></script>
+  <script src="script.js?v=38" defer></script>
+  <script src="reviews.js?v=38" defer></script>
+  <script src="admin.js?v=38" defer></script>
+  <script src="shop.js?v=38" defer></script>
+  <script src="chat.js?v=38" defer></script>
+  <script src="ui.js?v=38" defer></script>
 </head>
 <body>
   <!-- экран загрузки: исчезает, когда загрузились страница и данные с сервера -->
@@ -211,7 +211,7 @@
     <section class="screen" id="chat" hidden>
       <div class="screen-head"><button type="button" data-go="support" aria-label="Назад">←</button><h2 id="chatTitle">Чат</h2><span></span></div>
       <button class="primary-btn outline-btn" type="button" id="chatBack">Назад</button>
-      <div class="chips" id="chatFilter" hidden><button type="button" data-f="all" aria-pressed="true">Все</button><button type="button" data-f="unread">Непрочитанные</button><button type="button" data-f="read">Прочитанные</button><button type="button" data-f="open">Не отвечены</button><button type="button" data-f="answered">Отвечены</button><button type="button" data-f="solved">Решённые</button></div>
+      <div class="chips" id="chatFilter" hidden><button type="button" data-f="called" aria-pressed="false">Вас зовут</button><button type="button" data-f="all" aria-pressed="true">Все</button><button type="button" data-f="unread">Непрочитанные</button><button type="button" data-f="read">Прочитанные</button><button type="button" data-f="open">Не отвечены</button><button type="button" data-f="answered">Отвечены</button><button type="button" data-f="solved">Решённые</button></div>
       <div id="dialogs"></div>
       <div id="messages" aria-live="polite"></div>
       <div id="rateForm" class="order" hidden>
@@ -220,8 +220,10 @@
         <textarea id="rateText" class="review-field" rows="2" maxlength="500" placeholder="Ваш отзыв о решении"></textarea>
         <button class="primary-btn" type="button" id="rateSend">Отправить оценку</button>
       </div>
+      <p class="typing" id="typing" aria-live="polite"></p>
       <div id="chatForm">
         <div class="send-row"><textarea id="chatText" class="review-field" rows="1" maxlength="1000" placeholder="Сообщение"></textarea><button type="button" id="chatSend" aria-label="Отправить">➤</button></div>
+        <button class="primary-btn outline-btn" type="button" id="callStaff" hidden>🔔 Позвать сотрудника</button>
         <button class="primary-btn outline-btn" type="button" id="chatClose" hidden>Завершить чат (в поле напишите решение)</button>
       </div>
       <p class="muted" id="chatNote"></p>
@@ -265,7 +267,7 @@
         <h3>Политика обработки персональных данных</h3>
         <p><b>Кто обрабатывает данные:</b> Лимонов Кирилл Андреевич и Комаров Виталий Иванович, магазин There’s style, г. Ижевск.</p>
         <p><b>Связь:</b> Telegram @Tstyle_manager.</p>
-        <p><b>Какие данные:</b> Telegram ID, имя и username; состав и статус заказов; отзывы, оценки и приложенные фото; вопросы о товарах; сообщения в чате поддержки; дата первого и последнего входа; журнал действий в приложении. Фото профиля показывается вам, но нами не сохраняется. Корзина и избранное хранятся на вашем устройстве.</p>
+        <p><b>Какие данные:</b> Telegram ID, имя и username; состав и статус заказов; отзывы, оценки и приложенные фото; вопросы о товарах; сообщения в чате поддержки; дата первого и последнего входа; журнал действий в приложении. Ссылка на фото профиля сохраняется вместе с чатом поддержки, чтобы сотрудник видел, кто пишет. Корзина и избранное хранятся на вашем устройстве.</p>
         <p><b>Зачем:</b> оформить и выдать заказ, ответить на вопросы, проверить право на отзыв и опубликовать его.</p>
         <p><b>Что видят другие:</b> в опубликованных отзывах и отвеченных вопросах видны ваше имя, текст и фото отзыва.</p>
         <p><b>Где и сколько:</b> данные хранятся в Yandex Cloud, пока нужны для этих целей или пока вы не попросите их удалить. Переписка с менеджером идёт в Telegram.</p>
@@ -283,6 +285,7 @@
     <section class="screen" id="admin" hidden>
       <div class="screen-head"><button type="button" data-go="home" aria-label="Назад">←</button><h2>Админ-панель</h2><span></span></div>
       <div class="tiles">
+        <button type="button" class="order" data-go="chat" data-called>🔔 Вас зовут <b id="cCalled"></b></button>
         <button type="button" class="order" data-go="orders">Заказы <b id="cOrders"></b></button>
         <button type="button" class="order" data-go="chat">Чат <b id="cChat"></b></button>
         <button type="button" class="order" data-go="reviews">Отзывы <b id="cReviews"></b></button>
@@ -342,8 +345,10 @@
       <div class="screen-head"><button type="button" data-go="home" aria-label="На главную"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Поддержка</h2><span></span></div>
       <div class="empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4a8 8 0 0116 0v4M4 13h3v6H4zM17 13h3v6h-3zM18 19c0 2-2 2.500-5 2.500"/></svg><h3>Нужна помощь?</h3><p>Мы всегда на связи и готовы<br>помочь вам.</p>
         <button class="primary-btn" type="button" data-go="chat">Чат поддержки</button>
-        <button class="primary-btn outline-btn" type="button" id="writeUs">Написать нам</button>
+        <button class="primary-btn outline-btn" type="button" id="writeUs" hidden>Написать нам</button>
         <p id="supportNote" aria-live="polite"></p></div>
+      <h3 class="catalog-title">Частые вопросы</h3>
+      <div id="faqList"></div>
     </section>
     <section class="screen" id="product" hidden>
       <div class="screen-head"><button type="button" data-go="catalog" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Товар</h2><span></span></div>
