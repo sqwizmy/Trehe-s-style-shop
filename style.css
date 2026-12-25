@@ -472,3 +472,12 @@ button.order { display: block; width: 100%; text-align: left; }
 .menu-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; font-size: 26px; }
 .menu-brand img { width: 84px; height: 84px; object-fit: contain; }
 .hero { min-height: 640px; }
+.not-owner .tiles [data-go="orders"], .not-owner [data-pane="paneItems"], .not-owner [data-pane="paneStock"], .not-owner [data-pane="paneNews"], .not-owner [data-pane="paneBans"], .not-owner [data-pane="panePeople"] { display: none; }
+.invite { text-align: center; margin-top: 16px; }
+.invite p { overflow-wrap: anywhere; }
+.invite .primary-btn { width: 100%; margin: 10px 0 0; }
+.qr { position: relative; width: 244px; margin: 12px auto; padding: 12px; border-radius: 16px; background: #fff; }
+.qr #qr img, .qr #qr canvas { max-width: 100%; margin: 0; border-radius: 0; }
+.qr > img { position: absolute; top: 50%; left: 50%; width: 56px !important; height: 56px; transform: translate(-50%, -50%); margin: 0; padding: 3px; border-radius: 50% !important; background: #fff; object-fit: contain; }
+.sub-gate { z-index: 54; }
+.not-owner [data-pane="paneLogs"] { display: none; }
