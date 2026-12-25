@@ -484,5 +484,8 @@ button.order { display: block; width: 100%; text-align: left; }
 .screen-head .qr-btn { visibility: visible; display: grid; place-items: center; width: 56px; height: 56px; justify-self: end; border-radius: 50%; background: var(--dark); }
 .screen-head .qr-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
 .hero-title { padding-top: calc(var(--screen) * .15); }
-.patch { position: absolute; left: 32%; top: 61%; width: 24%; aspect-ratio: 1; padding: 3px; border-radius: 50%; background: #0c0c0c; border: 1px dashed #8a8a8a; box-shadow: 0 4px 10px rgba(0,0,0,.7); transform: translate(-50%, -50%) perspective(300px) rotateY(18deg) rotate(-8deg); }
-.hero-photo .patch .hero-logo { width: 100%; height: 100%; margin: 0; object-fit: contain; filter: grayscale(.4) brightness(.8) contrast(1.05); }
+/* нашивка на куртке */
+.hero-title { padding-top: calc(var(--screen) * .15); }
+.hero-photo img.patch { position: absolute; left: 14%; top: 75%; width: 18%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%) perspective(260px) rotateY(24deg) rotateX(6deg) rotate(-9deg); filter: brightness(.82) drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
+/* анимация главной ждёт, пока уйдут экран загрузки и окно согласия */
+body:has(#splash) .hero *, body:has(#welcome:not([hidden])) .hero * { animation-play-state: paused !important; }
