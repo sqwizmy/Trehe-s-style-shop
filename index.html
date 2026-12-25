@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,115,800&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=27">
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="script.js?v=21" defer></script>
-  <script src="reviews.js?v=21" defer></script>
-  <script src="admin.js?v=21" defer></script>
-  <script src="shop.js?v=21" defer></script>
-  <script src="chat.js?v=21" defer></script>
-  <script src="ui.js?v=21" defer></script>
+  <script src="script.js?v=27" defer></script>
+  <script src="reviews.js?v=27" defer></script>
+  <script src="admin.js?v=27" defer></script>
+  <script src="shop.js?v=27" defer></script>
+  <script src="chat.js?v=27" defer></script>
+  <script src="ui.js?v=27" defer></script>
 </head>
 <body>
   <!-- экран загрузки: исчезает, когда загрузились страница и данные с сервера -->
@@ -154,6 +154,14 @@
         <div><h3 id="userName"></h3><p class="muted" id="userSince"></p></div>
       </div>
       <button class="primary-btn" type="button" data-go="orders">Мои заказы</button>
+      <button class="primary-btn outline-btn" type="button" data-install>📲 Добавить на экран «Домой»</button>
+      <div class="order invite">
+        <b>Пригласить друга</b>
+        <div class="qr" id="qrBox" hidden><div id="qr"></div><img id="qrLogo" alt=""></div>
+        <p id="inviteLink">Загружаем ссылку…</p>
+        <button class="primary-btn" type="button" id="inviteShare" disabled>Поделиться</button>
+        <button class="primary-btn outline-btn" type="button" id="inviteCopy" disabled>Скопировать ссылку</button>
+      </div>
       <button class="primary-btn outline-btn" type="button" id="revoke">Отозвать согласие на обработку данных</button>
     </section>
 
@@ -250,7 +258,7 @@
         <h3>Политика обработки персональных данных</h3>
         <p><b>Кто обрабатывает данные:</b> Лимонов Кирилл Андреевич и Комаров Виталий Иванович, магазин There’s style, г. Ижевск.</p>
         <p><b>Связь:</b> Telegram @Tstyle_manager.</p>
-        <p><b>Какие данные:</b> Telegram ID, имя и username; состав и статус заказов; отзывы, оценки и приложенные фото; вопросы о товарах; сообщения в чате поддержки; дата первого и последнего входа. Фото профиля показывается вам, но нами не сохраняется. Корзина и избранное хранятся на вашем устройстве.</p>
+        <p><b>Какие данные:</b> Telegram ID, имя и username; состав и статус заказов; отзывы, оценки и приложенные фото; вопросы о товарах; сообщения в чате поддержки; дата первого и последнего входа; журнал действий в приложении. Фото профиля показывается вам, но нами не сохраняется. Корзина и избранное хранятся на вашем устройстве.</p>
         <p><b>Зачем:</b> оформить и выдать заказ, ответить на вопросы, проверить право на отзыв и опубликовать его.</p>
         <p><b>Что видят другие:</b> в опубликованных отзывах и отвеченных вопросах видны ваше имя, текст и фото отзыва.</p>
         <p><b>Где и сколько:</b> данные хранятся в Yandex Cloud, пока нужны для этих целей или пока вы не попросите их удалить. Переписка с менеджером идёт в Telegram.</p>
@@ -276,6 +284,7 @@
         <button type="button" class="order" data-pane="paneStock">Наличие</button>
         <button type="button" class="order" data-pane="paneNews">Новости</button>
         <button type="button" class="order" data-pane="paneSupport">Оценки поддержки</button>
+        <button type="button" class="order" data-pane="paneLogs">Логи</button>
         <button type="button" class="order" data-pane="paneBans">Баны и муты</button>
         <button type="button" class="order" data-pane="panePeople">Люди <b id="cPeople"></b></button>
       </div>
@@ -306,6 +315,9 @@
       <button class="primary-btn" type="button" id="postSave">Опубликовать</button>
       <div id="postAdmin"></div></div>
       <div class="pane" id="paneSupport" hidden><h3 class="catalog-title" id="supportScore">Оценки поддержки</h3><div id="ratingList"></div></div>
+      <div class="pane" id="paneLogs" hidden><h3 class="catalog-title">Логи</h3>
+        <div class="chips"><button type="button" data-logs="user" aria-pressed="true">Покупатели</button><button type="button" data-logs="staff" aria-pressed="false">Админы</button></div>
+        <div id="logList"></div></div>
       <div class="pane" id="paneBans" hidden><h3 class="catalog-title">Баны и муты</h3><div id="punishedList"></div></div>
       <div class="pane" id="panePeople" hidden><h3 class="catalog-title" id="peopleTitle">Люди</h3><div id="peopleList"></div></div>
     </section>
@@ -347,7 +359,7 @@
   <div class="sheet" id="consent" hidden>
     <div class="sheet-body policy">
       <h3>Согласие на обработку персональных данных</h3>
-      <p>Я даю согласие Лимонову Кириллу Андреевичу и Комарову Виталию Ивановичу (магазин There’s style, г. Ижевск) на обработку моих данных: Telegram ID, имя и username, заказы, отзывы, фото, вопросы, сообщения в чате, даты входа.</p>
+      <p>Я даю согласие Лимонову Кириллу Андреевичу и Комарову Виталию Ивановичу (магазин There’s style, г. Ижевск) на обработку моих данных: Telegram ID, имя и username, заказы, отзывы, фото, вопросы, сообщения в чате, даты входа, действия в приложении.</p>
       <p><b>Цели:</b> оформить заказ, ответить на обращения, вести учёт покупателей. <b>Действия:</b> сбор, запись, хранение, использование, удаление. Хранение в Yandex Cloud.</p>
       <p><b>Срок:</b> до отзыва согласия. Отозвать можно в профиле или написав @Tstyle_manager.</p>
       <label class="agree"><input type="checkbox" id="agreeData"> Я согласен на обработку моих персональных данных</label>
@@ -357,6 +369,26 @@
   </div>
 
   <div class="ban-screen" id="banScreen" hidden><h2>Вы забанены</h2><p id="banText"></p></div>
+
+  <div class="sheet" id="welcome" hidden>
+    <div class="sheet-body policy">
+      <h3>Добро пожаловать в There’s style</h3>
+      <p><b>Правила:</b> общайтесь уважительно, без оскорблений и спама. Отзыв о товаре можно оставить после получения. Заказ подтверждает менеджер. За нарушения возможен мут или бан.</p>
+      <p><b>Cookie:</b> мы не используем cookie и аналитику. На вашем устройстве хранятся только корзина, избранное и отметка о согласии.</p>
+      <details><summary>Политика обработки данных</summary><div id="welcomePolicy"></div></details>
+      <label class="agree"><input type="checkbox" id="okRules"> Я прочитал правила и политику</label>
+      <label class="agree"><input type="checkbox" id="okData"> Я согласен на обработку моих персональных данных: Telegram ID, имя, username, даты входа, заказы, отзывы, сообщения, действия в приложении</label>
+      <button class="primary-btn" type="button" id="welcomeYes" disabled>Принять и войти</button>
+      <button class="primary-btn outline-btn" type="button" id="welcomeNo">Только посмотреть</button>
+    </div>
+  </div>
+
+  <div class="ban-screen sub-gate" id="subGate" hidden>
+    <h2>Подпишитесь на канал</h2>
+    <p>Чтобы пользоваться магазином, нужна подписка на @Theres_style_shop</p>
+    <button class="primary-btn" type="button" id="subOpen">Подписаться</button>
+    <button class="primary-btn outline-btn" type="button" id="subCheck">Я подписался</button>
+  </div>
 
   <nav class="tabbar" id="tabbar" hidden><button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Главная</span></button><button type="button" data-go="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Каталог</span></button><button type="button" data-go="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.8C3 6 5 4.5 7.3 4.5c2 0 3.6 1.2 4.7 3 1.1-1.8 2.7-3 4.7-3C19 4.5 21 6 21 8.8 21 14.5 12 20 12 20z"/></svg><span>Избранное</span></button><button type="button" data-go="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM8.500 10V7a3.500 3.500 0 017 0v3"/></svg><span>Корзина</span></button><button type="button" data-go="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg><span>О магазине</span></button></nav>
 
